@@ -108,6 +108,26 @@ describe('@cuvii/lint preset layers', () => {
     expect(ignoredHits).toEqual([])
   })
 
+  it('excludes unicorn rules that conflict with Oxfmt, type-aware rules, strict TS returns, and Effect TaggedError', () => {
+    const diagnostics = lintWithLayers(['core'], {
+      'src/compatible-patterns.ts': [
+        'const Schema = {',
+        '  TaggedError: (_tag: string) => class BaseError extends Error {},',
+        '}',
+        '',
+        'export class NotFoundError extends Schema.TaggedError("NotFoundError") {}',
+        '',
+        'export function compatiblePatterns(input: string): string[] | undefined {',
+        '  const hexMask = 0xff',
+        '  if (input.length === hexMask) return undefined',
+        '  return Array.from(input)',
+        '}',
+      ].join('\n'),
+    })
+
+    expect(diagnostics.filter((d) => d.severity === 'error')).toEqual([])
+  })
+
   it('loads react + next layers cleanly, enforces hoisted Link a11y + React Compiler, and allows colocated Next route exports', () => {
     const diagnostics = lintWithLayers(['core', 'react', 'next'], {
       'src/app/page.tsx': [

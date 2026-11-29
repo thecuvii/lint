@@ -29,7 +29,7 @@
 - **Checks**: Named functions, exported arrow/function expressions, class/object methods, and TypeScript function overload declarations (`TSDeclareFunction`).
 - **How to fix**: Combine parameters into a typed options object (`function createClient({ url, token, timeoutMs }: CreateClientOptions)`).
 - **Exempt automatically**:
-  - Functions passed as arguments to calls/constructors (`.map`, `.reduce`, `.sort`, event listeners, `cache(...)`, `memo(...)`, `forwardRef(...)`, including aliased imports like `import { cache as wrap }`)
+  - Functions passed as arguments to calls/constructors, including callbacks inside inline options objects passed to calls (`.map`, `.reduce`, `.sort`, event listeners, `createController({ onEvent: (a, b, c) => ... })`, `cache(...)`, `memo(...)`, `forwardRef(...)`, including aliased imports like `import { cache as wrap }`)
   - JSX inline handlers
   - Variadic `...rest` parameters and TypeScript `this` parameters
   - Test files and `.d.ts` files

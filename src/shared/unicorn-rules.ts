@@ -9,6 +9,10 @@ import type { DummyRuleMap } from 'oxlint'
 // - `unicorn/no-object-as-default-parameter`: conflicts with default options objects.
 // - `unicorn/prefer-global-this`: forces `globalThis.matchMedia` / `globalThis.addEventListener` over `window.*` in frontend code.
 // - `unicorn/explicit-length-check`, `unicorn/catch-error-name`, `unicorn/switch-case-braces`, `unicorn/prefer-query-selector`: stylistic noise.
+// - `unicorn/no-useless-undefined`: autofix turns `return undefined` / `() => undefined` into `return` / `() => {}`, breaking strict TS return types (`Promise<T | undefined>`).
+// - `unicorn/prefer-spread`: autofix converts `Array.from(str)` to `[...str]`, conflicting with type-aware `typescript/no-misused-spread`.
+// - `unicorn/number-literal-case`: conflicts with Oxfmt, which lowercases hex digits (`0xff`).
+// - `unicorn/throw-new-error`: autofix corrupts class factory `extends` calls such as Effect `Schema.TaggedError<E>()(...)`.
 export const curatedUnicornRules: DummyRuleMap = {
   // Naming and module cleanliness.
   'unicorn/filename-case': ['error', { case: 'kebabCase' }],
@@ -36,7 +40,6 @@ export const curatedUnicornRules: DummyRuleMap = {
   'unicorn/prefer-object-from-entries': 'error',
   'unicorn/prefer-set-has': 'error',
   'unicorn/prefer-set-size': 'error',
-  'unicorn/prefer-spread': 'error',
 
   // Modern Node, Web, Fetch/Workers, DOM, and String/Number APIs.
   'unicorn/prefer-node-protocol': 'error',
@@ -61,7 +64,6 @@ export const curatedUnicornRules: DummyRuleMap = {
 
   // Correctness, error hygiene, and removing redundant constructs.
   'unicorn/error-message': 'error',
-  'unicorn/throw-new-error': 'error',
   'unicorn/prefer-type-error': 'error',
   'unicorn/prefer-optional-catch-binding': 'error',
   'unicorn/prefer-default-parameters': 'error',
@@ -80,13 +82,11 @@ export const curatedUnicornRules: DummyRuleMap = {
   'unicorn/no-useless-iterator-to-array': 'error',
   'unicorn/no-useless-promise-resolve-reject': 'error',
   'unicorn/no-useless-switch-case': 'error',
-  'unicorn/no-useless-undefined': 'error',
   'unicorn/no-unnecessary-array-flat-depth': 'error',
   'unicorn/no-unnecessary-array-splice-count': 'error',
   'unicorn/no-unnecessary-slice-end': 'error',
   'unicorn/no-length-as-slice-end': 'error',
   'unicorn/no-zero-fractions': 'error',
-  'unicorn/number-literal-case': 'error',
   'unicorn/numeric-separators-style': 'error',
   'unicorn/require-array-join-separator': 'error',
   'unicorn/require-number-to-fixed-digits-argument': 'error',

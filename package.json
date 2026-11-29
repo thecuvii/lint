@@ -5,10 +5,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/thecuvii/lint.git"
+    "url": "git+https://github.com/thecuvii/lint.git"
   },
   "bin": {
-    "cuvii-lint": "./dist/cli.mjs"
+    "cuvii-lint": "dist/cli.mjs"
   },
   "files": [
     "dist",
@@ -68,13 +68,15 @@
     "check": "vp check && tsc --noEmit",
     "format": "vp fmt",
     "test": "vp test run",
-    "ci": "vp run build && vp run check && vp run test"
+    "ci": "vp run build && vp run check && vp run test",
+    "release": "bumpp"
   },
   "dependencies": {
     "eslint-plugin-solid": "^0.20.1"
   },
   "devDependencies": {
     "@types/node": "^24.10.0",
+    "bumpp": "^12.3.0",
     "typescript": "^5.9.3",
     "vite-plus": "^1.8.0"
   },

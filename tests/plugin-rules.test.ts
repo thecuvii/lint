@@ -147,12 +147,35 @@ describe('cuvii custom JS plugin rules', () => {
         '  return [prefix, ...rest].join(separator)',
         '}',
       ].join('\n'),
+      'src/controller-options.ts': [
+        'declare function createController(options: {',
+        '  onEvent: (runId: string, action: string, fence: number) => string',
+        '  hooks: { transform(code: string, id: string, ssr: boolean): string }',
+        '}): void',
+        '',
+        'export function controllerOptions(): void {',
+        '  createController({',
+        '    onEvent: (runId, action, fence) => `${runId}:${action}:${fence}`,',
+        '    hooks: {',
+        '      transform(code, id, ssr) {',
+        '        return `${code}:${id}:${String(ssr)}`',
+        '      },',
+        '    },',
+        '  })',
+        '}',
+      ].join('\n'),
+      'src/exported-object-api.ts': [
+        'export const exportedObjectApi = {',
+        '  compute: (a: number, b: number, c: number) => a + b + c,',
+        '}',
+      ].join('\n'),
     })
 
     const ruleHits = diagnostics.filter((d) => d.code === 'cuvii(prefer-object-params)')
-    expect(ruleHits).toHaveLength(2)
+    expect(ruleHits).toHaveLength(3)
     expect(ruleHits.map((d) => d.filename).toSorted()).toEqual([
       'src/create-client.ts',
+      'src/exported-object-api.ts',
       'src/overloaded-format.ts',
     ])
   })

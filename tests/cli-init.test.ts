@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { afterAll, describe, expect, it } from 'vite-plus/test'
 import { detectProject } from '../src/cli/detect-project.ts'
 import { AGENTS_END_MARKER, AGENTS_START_MARKER } from '../src/cli/render-agents-snippet.ts'
@@ -16,7 +16,9 @@ function makeTempProject(files: Record<string, string>): string {
   const dir = mkdtempSync(join(tmpdir(), 'cuvii-lint-cli-'))
   tempDirs.push(dir)
   for (const [name, content] of Object.entries(files)) {
-    writeFileSync(join(dir, name), content, 'utf8')
+    const abs = join(dir, name)
+    mkdirSync(dirname(abs), { recursive: true })
+    writeFileSync(abs, content, 'utf8')
   }
   return dir
 }
@@ -118,6 +120,43 @@ describe('cuvii-lint init CLI', () => {
     const mixed = detectProject(mixedDir)
     expect(mixed.layers).toEqual([])
     expect(mixed.warnings).toHaveLength(1)
+  })
+
+  it('detects framework layers from monorepo workspace packages and pnpm catalogs', () => {
+    const pnpmSolidMono = makeTempProject({
+      'package.json': JSON.stringify({
+        devDependencies: { 'vite-plus': 'catalog:' },
+      }),
+      'pnpm-workspace.yaml': [
+        'packages:',
+        "  - 'apps/*'",
+        "  - 'packages/*'",
+        '',
+        'catalog:',
+        "  'solid-js': ^2.0.4",
+        '  vite-plus: ^1.8.0',
+      ].join('\n'),
+      'apps/web/package.json': JSON.stringify({
+        dependencies: { 'solid-js': 'catalog:' },
+      }),
+    })
+    const detectedSolid = detectProject(pnpmSolidMono)
+    expect(detectedSolid.mode).toBe('vite-plus')
+    expect(detectedSolid.layers).toEqual(['solid', 'vitest'])
+    expect(detectedSolid.warnings).toEqual([])
+
+    const npmReactMono = makeTempProject({
+      'package.json': JSON.stringify({
+        workspaces: ['apps/*'],
+        devDependencies: { '@playwright/test': '^1.65.0' },
+      }),
+      'apps/web/package.json': JSON.stringify({
+        dependencies: { react: '^19.3.0' },
+      }),
+    })
+    const detectedReact = detectProject(npmReactMono)
+    expect(detectedReact.mode).toBe('standalone')
+    expect(detectedReact.layers).toEqual(['react', 'playwright'])
   })
 
   it('updates AGENTS.md idempotently and refuses unbalanced markers to prevent data loss', () => {

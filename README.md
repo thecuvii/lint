@@ -21,7 +21,7 @@ Requires **Node.js `>=22.18.0`**.
 pnpm exec cuvii-lint init
 ```
 
-Reads `package.json` and `tsconfig.json`, detects Vite+ vs standalone Oxlint/Oxfmt and installed frameworks (`react`, `next`, `solid-js` 2.x, `vitest`, `playwright`, `~/*` alias), writes config files (skipping existing files unless `--force` is passed) or prints a `vite.config.ts` snippet, and updates the managed `@cuvii/lint` section in `AGENTS.md`.
+Reads root and workspace `package.json` files (including `pnpm-workspace.yaml` catalogs) plus `tsconfig.json`, detects Vite+ vs standalone Oxlint/Oxfmt and installed frameworks (`react`, `next`, `solid-js` 2.x, `vitest`, `playwright`, `~/*` alias), writes config files (skipping existing files unless `--force` is passed) or prints a `vite.config.ts` snippet, and updates the managed `@cuvii/lint` section in `AGENTS.md`.
 
 ## Usage
 

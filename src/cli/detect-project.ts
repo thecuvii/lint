@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { collectWorkspaceDeps } from './collect-workspace-deps.ts'
 
 export type PresetLayer = 'react' | 'solid' | 'next' | 'imports' | 'vitest' | 'playwright'
 
@@ -10,26 +11,10 @@ export interface DetectedProject {
   warnings: string[]
 }
 
-const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies'] as const
-
-// Reads package.json and tsconfig.json to pick matching @cuvii/lint layers safely.
+// Reads root and workspace package.json files (plus pnpm catalogs) and tsconfig.json to pick
+// matching @cuvii/lint layers safely.
 export function detectProject(cwd: string): DetectedProject {
-  const pkgPath = join(cwd, 'package.json')
-  const deps = new Map<string, string>()
-
-  if (existsSync(pkgPath)) {
-    const parsed: unknown = JSON.parse(readFileSync(pkgPath, 'utf8'))
-    const blocks =
-      parsed && typeof parsed === 'object'
-        ? DEPENDENCY_FIELDS.map((field) => (field in parsed ? Reflect.get(parsed, field) : null))
-        : []
-    for (const block of blocks) {
-      if (!block || typeof block !== 'object') continue
-      for (const [name, version] of Object.entries(block)) {
-        if (typeof version === 'string') deps.set(name, version)
-      }
-    }
-  }
+  const deps = collectWorkspaceDeps(cwd)
 
   const mode = deps.has('vite-plus') ? 'vite-plus' : 'standalone'
   const layers: PresetLayer[] = []

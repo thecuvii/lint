@@ -1,3 +1,4 @@
+import packageJson from '../../package.json' with { type: 'json' }
 import type { LintPlugin } from './ast-types.ts'
 import { englishCommentsRule } from './english-comments.ts'
 import { filenameMatchesExportRule } from './filename-matches-export.ts'
@@ -8,7 +9,7 @@ import { requireDisableReasonRule } from './require-disable-reason.ts'
 const plugin: LintPlugin = {
   meta: {
     name: 'cuvii',
-    version: '0.1.0',
+    version: packageJson.version,
   },
   rules: {
     'english-comments': englishCommentsRule,

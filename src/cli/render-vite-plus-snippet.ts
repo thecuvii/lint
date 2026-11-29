@@ -3,8 +3,8 @@ import type { DetectedProject } from './detect-project.ts'
 // Renders the Vite+ `vite.config.ts` integration snippet for projects using `vite-plus`.
 export function renderVitePlusSnippet(project: DetectedProject): string {
   const imports = [
-    "import { createVitePlusConfig } from '@thecuvii/lint/vite-plus'",
-    ...project.layers.map((layer) => `import ${layer} from '@thecuvii/lint/${layer}'`),
+    "import { createVitePlusConfig } from '@cuvii/lint/vite-plus'",
+    ...project.layers.map((layer) => `import ${layer} from '@cuvii/lint/${layer}'`),
   ]
 
   const extendsLine =

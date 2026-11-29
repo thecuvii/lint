@@ -1,5 +1,5 @@
 {
-  "name": "@thecuvii/lint",
+  "name": "@cuvii/lint",
   "version": "0.1.0",
   "description": "Opinionated Oxlint + Oxfmt presets, custom AST rules, and agent guidance for TypeScript, React, Solid, and Next.js projects.",
   "license": "MIT",

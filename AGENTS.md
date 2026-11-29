@@ -1,4 +1,4 @@
-# `@thecuvii/lint`
+# `@cuvii/lint`
 
 This repository dogfoods its own lint and formatting presets.
 

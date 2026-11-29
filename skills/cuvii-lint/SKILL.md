@@ -1,16 +1,16 @@
 ---
-name: thecuvii-lint
-description: 'Code standards, Oxlint + Oxfmt presets, and custom AST rules provided by @thecuvii/lint. Use when setting up linting/formatting with @thecuvii/lint, resolving lint failures cleanly without escape hatches, or writing TypeScript/React/Solid/Next.js code in a repo that uses @thecuvii/lint.'
+name: cuvii-lint
+description: 'Code standards, Oxlint + Oxfmt presets, and custom AST rules provided by @cuvii/lint. Use when setting up linting/formatting with @cuvii/lint, resolving lint failures cleanly without escape hatches, or writing TypeScript/React/Solid/Next.js code in a repo that uses @cuvii/lint.'
 ---
 
-# @thecuvii/lint
+# @cuvii/lint
 
 Opinionated Oxlint + Oxfmt preset with layered framework configs and lightweight syntax-only custom rules (`cuvii/*`). Requires Node.js `>=22.18.0`.
 
 ## Quick Setup
 
-- **Vite+ repos**: `pnpm add -D @thecuvii/lint && pnpm exec cuvii-lint init`, then spread `createVitePlusConfig({ extends: [...] })` into `vite.config.ts` and verify with `vp check` / `vp fmt`.
-- **Standalone repos**: `pnpm add -D @thecuvii/lint oxlint oxfmt && pnpm exec cuvii-lint init` (uses `createOxlintConfig(...)` so root `env`, `ignorePatterns`, and `settings` are preserved; existing config files are skipped unless `--force` is passed).
+- **Vite+ repos**: `pnpm add -D @cuvii/lint && pnpm exec cuvii-lint init`, then spread `createVitePlusConfig({ extends: [...] })` into `vite.config.ts` and verify with `vp check` / `vp fmt`.
+- **Standalone repos**: `pnpm add -D @cuvii/lint oxlint oxfmt && pnpm exec cuvii-lint init` (uses `createOxlintConfig(...)` so root `env`, `ignorePatterns`, and `settings` are preserved; existing config files are skipped unless `--force` is passed).
 
 ## Core Conventions (Always Active)
 
@@ -24,6 +24,6 @@ Opinionated Oxlint + Oxfmt preset with layered framework configs and lightweight
    // oxlint-disable-next-line typescript/consistent-type-assertions -- runtime shape validated by Zod above
    ```
 7. **Modern immutable JS & Web APIs (`unicorn/*`)**: prefer `.toSorted()` / `.toReversed()`, `node:` specifiers, `Response.json()`, `structuredClone()`, `Array.prototype.at()`, and early returns (`max-depth: 4`).
-8. **Formatting (`@thecuvii/lint/fmt`)**: single quotes, no semicolons, trailing commas, 100-column print width.
+8. **Formatting (`@cuvii/lint/fmt`)**: single quotes, no semicolons, trailing commas, 100-column print width.
 
 See [references/rules.md](./references/rules.md) for the full layer matrix and fix patterns.

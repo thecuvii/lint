@@ -49,9 +49,9 @@ describe('cuvii-lint init CLI', () => {
     expect(result.skippedFiles).toEqual([])
 
     const oxlintFile = readFileSync(join(dir, 'oxlint.config.ts'), 'utf8')
-    expect(oxlintFile).toContain("import { createOxlintConfig } from '@thecuvii/lint'")
-    expect(oxlintFile).toContain("import react from '@thecuvii/lint/react'")
-    expect(oxlintFile).toContain("import next from '@thecuvii/lint/next'")
+    expect(oxlintFile).toContain("import { createOxlintConfig } from '@cuvii/lint'")
+    expect(oxlintFile).toContain("import react from '@cuvii/lint/react'")
+    expect(oxlintFile).toContain("import next from '@cuvii/lint/next'")
     expect(oxlintFile).toContain('typeAware: true')
 
     const agentsFile = readFileSync(join(dir, 'AGENTS.md'), 'utf8')

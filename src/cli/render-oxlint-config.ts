@@ -4,8 +4,8 @@ import type { DetectedProject } from './detect-project.ts'
 // `ignorePatterns`, and framework `settings` are hoisted automatically.
 export function renderOxlintConfig(project: DetectedProject): string {
   const imports = [
-    "import { createOxlintConfig } from '@thecuvii/lint'",
-    ...project.layers.map((layer) => `import ${layer} from '@thecuvii/lint/${layer}'`),
+    "import { createOxlintConfig } from '@cuvii/lint'",
+    ...project.layers.map((layer) => `import ${layer} from '@cuvii/lint/${layer}'`),
   ]
 
   const bodyLines: string[] = []

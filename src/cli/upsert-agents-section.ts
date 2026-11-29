@@ -1,6 +1,6 @@
 import { AGENTS_END_MARKER, AGENTS_START_MARKER } from './render-agents-snippet.ts'
 
-// Inserts or replaces the managed @thecuvii/lint block in an AGENTS.md document.
+// Inserts or replaces the managed @cuvii/lint block in an AGENTS.md document.
 // Refuses to mutate files with unbalanced start/end markers so user content is never lost.
 export function upsertAgentsSection(existing: string, snippet: string): string {
   const start = existing.indexOf(AGENTS_START_MARKER)

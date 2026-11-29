@@ -24,7 +24,7 @@ export interface InitResult {
   vitePlusSnippet?: string
 }
 
-// Initializes @thecuvii/lint configs and AGENTS.md guidance without clobbering existing config files.
+// Initializes @cuvii/lint configs and AGENTS.md guidance without clobbering existing config files.
 export function runInit(options: InitOptions): InitResult {
   const project = detectProject(options.cwd)
   if (options.includeImports && !project.layers.includes('imports')) {

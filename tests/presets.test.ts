@@ -83,7 +83,7 @@ afterAll(() => {
   }
 })
 
-describe('@thecuvii/lint preset layers', () => {
+describe('@cuvii/lint preset layers', () => {
   it('loads core cleanly, catches violations, and honors hoisted ignorePatterns on generated files', () => {
     const diagnostics = lintWithLayers(['core'], {
       'src/bad-module.ts': [

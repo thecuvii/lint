@@ -12,7 +12,7 @@ export interface DetectedProject {
 
 const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies'] as const
 
-// Reads package.json and tsconfig.json to pick matching @thecuvii/lint layers safely.
+// Reads package.json and tsconfig.json to pick matching @cuvii/lint layers safely.
 export function detectProject(cwd: string): DetectedProject {
   const pkgPath = join(cwd, 'package.json')
   const deps = new Map<string, string>()
@@ -50,7 +50,7 @@ export function detectProject(cwd: string): DetectedProject {
       layers.push('solid')
     } else if (solidVersion) {
       warnings.push(
-        `Detected solid-js (${solidVersion}), which does not look like Solid 2.x. Skipping @thecuvii/lint/solid because it enables Solid 2.0 rules.`,
+        `Detected solid-js (${solidVersion}), which does not look like Solid 2.x. Skipping @cuvii/lint/solid because it enables Solid 2.0 rules.`,
       )
     }
   }

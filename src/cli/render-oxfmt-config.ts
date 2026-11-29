@@ -1,7 +1,7 @@
-// Renders a standalone `oxfmt.config.ts` using @thecuvii/lint/fmt.
+// Renders a standalone `oxfmt.config.ts` using @cuvii/lint/fmt.
 export function renderOxfmtConfig(): string {
   return `import { defineConfig } from 'oxfmt'
-import fmt from '@thecuvii/lint/fmt'
+import fmt from '@cuvii/lint/fmt'
 
 export default defineConfig({
   ...fmt,

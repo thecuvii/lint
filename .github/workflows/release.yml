@@ -15,16 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: voidzero-dev/setup-vp@v1.22.0
         with:
-          node-version: 22.18.0
-          registry-url: 'https://registry.npmjs.org'
-
-      - name: Install Vite+
-        run: curl -fsSL https://vite.plus | bash
-
-      - name: Add Vite+ to PATH
-        run: echo "$HOME/.vite-plus/bin" >> "$GITHUB_PATH"
+          version: '1.8.0'
+          node-version: '22.18.0'
+          cache: true
+          cache-toolchain: true
+          run-install: false
 
       - name: Install dependencies
         run: vp install --frozen-lockfile

@@ -1,6 +1,6 @@
 import type { OxfmtConfig } from 'oxfmt'
 import type { OxlintConfig } from 'oxlint'
-import { core } from './core.ts'
+import { createOxlintConfig } from './create-oxlint-config.ts'
 import { fmt } from './fmt.ts'
 
 export interface VitePlusPresetOptions {
@@ -17,22 +17,19 @@ export interface VitePlusPresetResult {
 }
 
 // Builds ready-to-spread `lint`, `fmt`, and optional `staged` blocks for `vite.config.ts`.
-// Propagates `env` on the root lint config because oxlint reads `env` from the root config only.
+// Hoists `env`, `ignorePatterns`, and `settings` onto root `lint` so Oxlint applies them.
 export function createVitePlusConfig(options: VitePlusPresetOptions = {}): VitePlusPresetResult {
-  const extraExtends = options.extends ?? []
-  const lintConfig: OxlintConfig = {
+  const lintConfig = createOxlintConfig({
     ...options.lint,
-    env: {
-      ...core.env,
-      ...options.lint?.env,
-    },
-    extends: [core, ...extraExtends, ...(options.lint?.extends ?? [])],
-  }
+    extends: [...(options.extends ?? []), ...(options.lint?.extends ?? [])],
+  })
 
   const fmtConfig: OxfmtConfig = {
     ...fmt,
     ...options.fmt,
-    ignorePatterns: [...(fmt.ignorePatterns ?? []), ...(options.fmt?.ignorePatterns ?? [])],
+    ignorePatterns: [
+      ...new Set([...(fmt.ignorePatterns ?? []), ...(options.fmt?.ignorePatterns ?? [])]),
+    ],
   }
 
   if (options.staged) {

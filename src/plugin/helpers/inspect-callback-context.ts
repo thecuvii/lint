@@ -6,24 +6,17 @@ export interface CallbackContext {
   wrapperName: string | null
 }
 
-// Distinguishes inline callbacks (`.map`, `.reduce`, `.sort`, event listeners) from named wrapped definitions (`const fn = cache(...)`).
+// Skips functions passed as call/constructor arguments (`.reduce`, `.map`, `cache(...)`, `memo(...)`,
+// including aliased wrappers like `import { cache as wrap }`) because the callee owns the signature.
 export function inspectCallbackContext(node: AstNode): CallbackContext {
   const parent = node.parent
   if (!parent) return { isInlineCallback: false, wrapperName: null }
 
   if (parent.type === 'CallExpression' || parent.type === 'NewExpression') {
-    const grandParent = parent.parent
-    const isNamedDefinition =
-      grandParent?.type === 'VariableDeclarator' ||
-      grandParent?.type === 'ExportDefaultDeclaration' ||
-      grandParent?.type === 'PropertyDefinition' ||
-      grandParent?.type === 'Property'
-
-    const wrapperName = getWrapperName(parent.callee)
-    if (isNamedDefinition) {
-      return { isInlineCallback: false, wrapperName }
+    return {
+      isInlineCallback: true,
+      wrapperName: getWrapperName(parent.callee),
     }
-    return { isInlineCallback: true, wrapperName }
   }
 
   if (parent.type === 'JSXExpressionContainer') {

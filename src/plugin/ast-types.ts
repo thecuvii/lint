@@ -28,7 +28,9 @@ export interface AstNode {
   declarations?: AstNode[]
   specifiers?: AstNode[]
   exported?: AstNode | null
+  imported?: AstNode | null
   local?: AstNode | null
+  source?: AstNode | null
   params?: AstNode[]
   callee?: AstNode | null
   arguments?: AstNode[]
@@ -62,6 +64,7 @@ export interface RuleVisitor {
   before?(): boolean | void
   Program?(node: AstNode): void
   FunctionDeclaration?(node: AstNode): void
+  TSDeclareFunction?(node: AstNode): void
   FunctionExpression?(node: AstNode): void
   ArrowFunctionExpression?(node: AstNode): void
 }

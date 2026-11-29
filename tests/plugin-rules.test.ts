@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from 'vite-plus/test'
 
 const REPO_ROOT = resolve(import.meta.dirname, '..')
 const OXLINT_BIN = join(REPO_ROOT, 'node_modules/.bin/oxlint')
-const CORE_DIST = join(REPO_ROOT, 'dist/core.mjs')
+const INDEX_DIST = join(REPO_ROOT, 'dist/index.mjs')
 
 const tempDirs: string[] = []
 
@@ -32,14 +32,14 @@ function runOxlintFixture(
   }
 
   const imports = [
-    `import core from ${JSON.stringify(CORE_DIST)}`,
+    `import { createOxlintConfig } from ${JSON.stringify(INDEX_DIST)}`,
     ...extraImports.map((path, index) => `import layer${index} from ${JSON.stringify(path)}`),
   ]
-  const extendNames = ['core', ...extraImports.map((_, index) => `layer${index}`)].join(', ')
+  const extendNames = extraImports.map((_, index) => `layer${index}`).join(', ')
 
   writeFileSync(
     join(dir, 'oxlint.config.ts'),
-    `${imports.join('\n')}\nexport default { env: core.env, extends: [${extendNames}] }\n`,
+    `${imports.join('\n')}\nexport default createOxlintConfig({ extends: [${extendNames}] })\n`,
     'utf8',
   )
 
@@ -84,7 +84,7 @@ afterAll(() => {
 })
 
 describe('cuvii custom JS plugin rules', () => {
-  it('enforces one top-level function per file while skipping tests and index files', () => {
+  it('enforces one top-level function per file including aliased memo wrappers, while skipping tests', () => {
     const diagnostics = runOxlintFixture({
       'src/parse-value.ts': [
         'export function parseValue(input: string): string {',
@@ -97,6 +97,11 @@ describe('cuvii custom JS plugin rules', () => {
         '',
         'export const normalized = helper("A")',
       ].join('\n'),
+      'src/aliased-memo.tsx': [
+        "import { memo as m } from 'react'",
+        'export const CardA = m(() => null)',
+        'export const CardB = m(() => null)',
+      ].join('\n'),
       'src/parse-value.test.ts': [
         'function fixtureA() { return 1 }',
         'function fixtureB() { return 2 }',
@@ -105,26 +110,36 @@ describe('cuvii custom JS plugin rules', () => {
     })
 
     const ruleHits = diagnostics.filter((d) => d.code === 'cuvii(one-function-per-file)')
-    expect(ruleHits).toHaveLength(1)
-    expect(ruleHits[0]?.message).toContain('helper')
+    expect(ruleHits).toHaveLength(2)
+    expect(ruleHits.map((d) => d.filename).toSorted()).toEqual([
+      'src/aliased-memo.tsx',
+      'src/parse-value.ts',
+    ])
   })
 
-  it('requires options objects for >2 positional params while exempting callbacks and shallow-compare wrappers', () => {
+  it('requires options objects for >2 positional params including overloads, while skipping callbacks and aliased wrappers', () => {
     const diagnostics = runOxlintFixture({
       'src/create-client.ts': [
         'export function createClient(url: string, token: string, timeoutMs: number): string {',
         '  return `${url}:${token}:${timeoutMs}`',
         '}',
       ].join('\n'),
+      'src/overloaded-format.ts': [
+        'export function overloadedFormat(a: string, b: string, c: string): string',
+        'export function overloadedFormat(...parts: string[]): string {',
+        '  return parts.join(":")',
+        '}',
+      ].join('\n'),
       'src/cached-lookup.ts': [
-        'const cache = <T extends (...args: never[]) => unknown>(fn: T): T => fn',
-        'export const cachedLookup = cache((orgId: string, userId: string, role: string) =>',
+        "import { cache as wrap } from 'react'",
+        'export const cachedLookup = wrap((orgId: string, userId: string, role: string) =>',
         '  `${orgId}:${userId}:${role}`,',
         ')',
       ].join('\n'),
       'src/reduce-items.ts': [
         'export function reduceItems(items: number[]): number {',
-        '  return items.reduce((acc, item, index) => acc + item + index, 0)',
+        '  const total = items.reduce((acc, item, index) => acc + item + index, 0)',
+        '  return total',
         '}',
       ].join('\n'),
       'src/join-tokens.ts': [
@@ -135,8 +150,11 @@ describe('cuvii custom JS plugin rules', () => {
     })
 
     const ruleHits = diagnostics.filter((d) => d.code === 'cuvii(prefer-object-params)')
-    expect(ruleHits).toHaveLength(1)
-    expect(ruleHits[0]?.message).toContain('createClient')
+    expect(ruleHits).toHaveLength(2)
+    expect(ruleHits.map((d) => d.filename).toSorted()).toEqual([
+      'src/create-client.ts',
+      'src/overloaded-format.ts',
+    ])
   })
 
   it('flags CJK comments while permitting English punctuation and math symbols', () => {
@@ -154,7 +172,7 @@ describe('cuvii custom JS plugin rules', () => {
     expect(ruleHits).toHaveLength(1)
   })
 
-  it('requires both rule name and reason on oxlint/eslint disable comments', () => {
+  it('requires rule name and reason on disables, and core blocks file-top blanket eslint-disable', () => {
     const diagnostics = runOxlintFixture({
       'src/safe-cast.ts': [
         'export function safeCast(input: unknown): string {',
@@ -167,15 +185,26 @@ describe('cuvii custom JS plugin rules', () => {
         '  return third',
         '}',
       ].join('\n'),
+      'src/blanket-disable.ts': [
+        '/* eslint-disable */',
+        'export function blanketDisable(x: number): number { return x }',
+      ].join('\n'),
     })
 
-    const ruleHits = diagnostics.filter((d) => d.code === 'cuvii(require-disable-reason)')
-    expect(ruleHits).toHaveLength(2)
+    const reasonHits = diagnostics.filter((d) => d.code === 'cuvii(require-disable-reason)')
+    expect(reasonHits).toHaveLength(2)
+
+    const abusiveFiles = diagnostics
+      .filter((d) => d.code === 'unicorn(no-abusive-eslint-disable)')
+      .map((d) => d.filename)
+      .toSorted()
+    expect(abusiveFiles).toEqual(['src/blanket-disable.ts', 'src/safe-cast.ts'])
   })
 
-  it('checks filename-to-export alignment and skips file-based routes and matching exported constants', () => {
+  it('checks filename-to-export alignment including deferred exports while skipping routes and matching constants', () => {
     const diagnostics = runOxlintFixture({
       'src/wrong-name.ts': 'export function actualHelper(x: number): number { return x + 1 }\n',
+      'src/deferred-wrong.ts': 'const lookup = (x: number): number => x\nexport { lookup }\n',
       'src/parse-url.ts': 'export function parseURL(x: string): string { return x }\n',
       'src/empty-state-context.ts': [
         'export const EmptyStateContext = { size: "md" }',
@@ -185,7 +214,10 @@ describe('cuvii custom JS plugin rules', () => {
     })
 
     const ruleHits = diagnostics.filter((d) => d.code === 'cuvii(filename-matches-export)')
-    expect(ruleHits).toHaveLength(1)
-    expect(ruleHits[0]?.message).toContain('actualHelper')
+    expect(ruleHits).toHaveLength(2)
+    expect(ruleHits.map((d) => d.filename).toSorted()).toEqual([
+      'src/deferred-wrong.ts',
+      'src/wrong-name.ts',
+    ])
   })
 })

@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite-plus'
-import { createVitePlusConfig } from './dist/vite-plus.mjs'
-import vitest from './dist/vitest.mjs'
+import { createVitePlusConfig } from './src/vite-plus.ts'
+import vitest from './src/vitest.ts'
 
 export default defineConfig({
   ...createVitePlusConfig({

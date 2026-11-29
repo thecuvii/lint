@@ -10,6 +10,7 @@ import { upsertAgentsSection } from './upsert-agents-section.ts'
 export interface InitOptions {
   cwd: string
   dryRun?: boolean
+  force?: boolean
   includeImports?: boolean
   writeAgents?: boolean
 }
@@ -18,10 +19,12 @@ export interface InitResult {
   mode: 'vite-plus' | 'standalone'
   layers: string[]
   writtenFiles: string[]
+  skippedFiles: string[]
+  warnings: string[]
   vitePlusSnippet?: string
 }
 
-// Initializes @thecuvii/lint configs and AGENTS.md guidance for a target repository.
+// Initializes @thecuvii/lint configs and AGENTS.md guidance without clobbering existing config files.
 export function runInit(options: InitOptions): InitResult {
   const project = detectProject(options.cwd)
   if (options.includeImports && !project.layers.includes('imports')) {
@@ -29,16 +32,24 @@ export function runInit(options: InitOptions): InitResult {
   }
 
   const writtenFiles: string[] = []
+  const skippedFiles: string[] = []
   let vitePlusSnippet: string | undefined
 
-  if (project.mode === 'standalone') {
-    const oxlintPath = join(options.cwd, 'oxlint.config.ts')
-    const oxfmtPath = join(options.cwd, 'oxfmt.config.ts')
-    if (!options.dryRun) {
-      writeFileSync(oxlintPath, renderOxlintConfig(project), 'utf8')
-      writeFileSync(oxfmtPath, renderOxfmtConfig(), 'utf8')
+  const writeConfigSafely = (filename: string, content: string) => {
+    const absPath = join(options.cwd, filename)
+    if (existsSync(absPath) && !options.force) {
+      skippedFiles.push(filename)
+      return
     }
-    writtenFiles.push('oxlint.config.ts', 'oxfmt.config.ts')
+    if (!options.dryRun) {
+      writeFileSync(absPath, content, 'utf8')
+    }
+    writtenFiles.push(filename)
+  }
+
+  if (project.mode === 'standalone') {
+    writeConfigSafely('oxlint.config.ts', renderOxlintConfig(project))
+    writeConfigSafely('oxfmt.config.ts', renderOxfmtConfig())
   } else {
     vitePlusSnippet = renderVitePlusSnippet(project)
   }
@@ -57,6 +68,8 @@ export function runInit(options: InitOptions): InitResult {
     mode: project.mode,
     layers: project.layers,
     writtenFiles,
+    skippedFiles,
+    warnings: project.warnings,
     vitePlusSnippet,
   }
 }

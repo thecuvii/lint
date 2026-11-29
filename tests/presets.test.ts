@@ -14,6 +14,7 @@ interface LintDiagnostic {
   code?: string
   message: string
   severity: string
+  filename?: string
 }
 
 function lintWithLayers(layers: string[], files: Record<string, string>): LintDiagnostic[] {
@@ -26,14 +27,19 @@ function lintWithLayers(layers: string[], files: Record<string, string>): LintDi
     writeFileSync(abs, content, 'utf8')
   }
 
-  const imports = layers.map(
-    (layer, index) => `import layer${index} from ${JSON.stringify(join(DIST_DIR, `${layer}.mjs`))}`,
-  )
-  const extendList = layers.map((_, index) => `layer${index}`).join(', ')
+  const extraLayers = layers.filter((layer) => layer !== 'core')
+  const imports = [
+    `import { createOxlintConfig } from ${JSON.stringify(join(DIST_DIR, 'index.mjs'))}`,
+    ...extraLayers.map(
+      (layer, index) =>
+        `import layer${index} from ${JSON.stringify(join(DIST_DIR, `${layer}.mjs`))}`,
+    ),
+  ]
+  const extendList = extraLayers.map((_, index) => `layer${index}`).join(', ')
 
   writeFileSync(
     join(dir, 'oxlint.config.ts'),
-    `${imports.join('\n')}\nexport default { env: layer0.env, extends: [${extendList}] }\n`,
+    `${imports.join('\n')}\nexport default createOxlintConfig({ extends: [${extendList}] })\n`,
     'utf8',
   )
 
@@ -78,7 +84,7 @@ afterAll(() => {
 })
 
 describe('@thecuvii/lint preset layers', () => {
-  it('loads core cleanly and catches any, as, default export, and mutating sort', () => {
+  it('loads core cleanly, catches violations, and honors hoisted ignorePatterns on generated files', () => {
     const diagnostics = lintWithLayers(['core'], {
       'src/bad-module.ts': [
         'export default function badModule(items: any[]): number[] {',
@@ -86,6 +92,8 @@ describe('@thecuvii/lint preset layers', () => {
         '  return copy.sort((a, b) => a - b)',
         '}',
       ].join('\n'),
+      'src/routeTree.gen.ts': 'export default function gen(x: any) { return x as string }\n',
+      '.output/server.ts': 'export default function emitted(x: any) { return x as string }\n',
     })
 
     const codes = new Set(diagnostics.map((d) => d.code))
@@ -93,25 +101,46 @@ describe('@thecuvii/lint preset layers', () => {
     expect(codes.has('typescript(consistent-type-assertions)')).toBe(true)
     expect(codes.has('import(no-default-export)')).toBe(true)
     expect(codes.has('unicorn(no-array-sort)')).toBe(true)
+
+    const ignoredHits = diagnostics.filter(
+      (d) => d.filename?.includes('routeTree.gen.ts') || d.filename?.includes('.output/'),
+    )
+    expect(ignoredHits).toEqual([])
   })
 
-  it('loads react + next layers cleanly and flags effect/next issues', () => {
+  it('loads react + next layers cleanly, enforces hoisted Link a11y + React Compiler, and allows colocated Next route exports', () => {
     const diagnostics = lintWithLayers(['core', 'react', 'next'], {
       'src/app/page.tsx': [
+        "import Link from 'next/link'",
         "import { useEffect, useState } from 'react'",
+        'export function generateMetadata() {',
+        "  return { title: 'Home' }",
+        '}',
         'export default function Page() {',
         '  const [count, setCount] = useState(0)',
         '  useEffect(() => {',
         '    setCount(1)',
         '  }, [])',
-        '  return <button>{count}</button>',
+        '  return (',
+        '    <div>',
+        '      <Link href="/about" />',
+        '      <button>{count}</button>',
+        '    </div>',
+        '  )',
         '}',
+      ].join('\n'),
+      'src/app/api/items/route.ts': [
+        'export function GET() { return Response.json({ ok: true }) }',
+        'export function POST() { return Response.json({ created: true }) }',
       ].join('\n'),
     })
 
     const codes = new Set(diagnostics.map((d) => d.code))
     expect(codes.has('react(button-has-type)')).toBe(true)
+    expect(codes.has('react(set-state-in-effect)')).toBe(true)
+    expect(codes.has('jsx-a11y(anchor-has-content)')).toBe(true)
     expect(codes.has('eslint(no-restricted-imports)')).toBe(true)
+    expect(codes.has('cuvii(one-function-per-file)')).toBe(false)
   })
 
   it('loads solid layer cleanly via eslint-plugin-solid v2 and flags destructured props + react imports', () => {

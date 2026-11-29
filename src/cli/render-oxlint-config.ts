@@ -1,23 +1,24 @@
 import type { DetectedProject } from './detect-project.ts'
 
-// Renders a standalone `oxlint.config.ts` tailored to the detected layers.
+// Renders a standalone `oxlint.config.ts` using `createOxlintConfig` so root `env`,
+// `ignorePatterns`, and framework `settings` are hoisted automatically.
 export function renderOxlintConfig(project: DetectedProject): string {
   const imports = [
-    "import { defineConfig } from 'oxlint'",
-    "import core from '@thecuvii/lint/core'",
+    "import { createOxlintConfig } from '@thecuvii/lint'",
     ...project.layers.map((layer) => `import ${layer} from '@thecuvii/lint/${layer}'`),
   ]
 
-  const extendsList = ['core', ...project.layers].join(', ')
-  const optionsBlock = project.hasTypeAware
-    ? ['  options: {', '    typeAware: true,', '  },'].join('\n') + '\n'
-    : ''
+  const bodyLines: string[] = []
+  if (project.hasTypeAware) {
+    bodyLines.push('  options: {', '    typeAware: true,', '  },')
+  }
+  if (project.layers.length > 0) {
+    bodyLines.push(`  extends: [${project.layers.join(', ')}],`)
+  }
 
+  const body = bodyLines.length > 0 ? `\n${bodyLines.join('\n')}\n` : ''
   return `${imports.join('\n')}
 
-export default defineConfig({
-${optionsBlock}  env: core.env,
-  extends: [${extendsList}],
-})
+export default createOxlintConfig({${body}})
 `
 }

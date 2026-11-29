@@ -64,6 +64,7 @@
   },
   "scripts": {
     "build": "vp pack",
+    "prepack": "vp run build",
     "check": "vp check && tsc --noEmit",
     "format": "vp fmt",
     "test": "vp test run",
@@ -101,6 +102,6 @@
     }
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.18.0"
   }
 }

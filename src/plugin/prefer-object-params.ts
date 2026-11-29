@@ -62,6 +62,7 @@ export const preferObjectParamsRule: LintRule = {
         ignoreNames = parsed.ignoreNames
       },
       FunctionDeclaration: check,
+      TSDeclareFunction: check,
       FunctionExpression: check,
       ArrowFunctionExpression: check,
     }

@@ -15,9 +15,11 @@ export const routeAndConfigOverrides: OxlintOverride[] = [
       '**/instrumentation.{js,ts}',
     ],
     rules: {
-      // Framework routers own these filenames and often require default exports.
+      // Framework routers own these filenames, often require default exports, and colocate
+      // multiple route exports (`Page` + `generateMetadata`, `GET` + `POST`, `loader` + `action`).
       'unicorn/filename-case': 'off',
       'import/no-default-export': 'off',
+      'cuvii/one-function-per-file': 'off',
       'cuvii/filename-matches-export': 'off',
     },
   },

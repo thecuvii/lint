@@ -1,9 +1,15 @@
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-// Resolves the bundled cuvii JS plugin next to dist/*, falling back to src/plugin/index.ts in dev.
+// Resolves the bundled cuvii JS plugin next to dist/*, or falls back to repo dist/src in local development.
 export function resolveCuviiPluginPath(): string {
-  const built = fileURLToPath(new URL('./plugin.mjs', import.meta.url))
-  if (existsSync(built)) return built
-  return fileURLToPath(new URL('../plugin/index.ts', import.meta.url))
+  const candidates = [
+    fileURLToPath(new URL('./plugin.mjs', import.meta.url)),
+    fileURLToPath(new URL('../../dist/plugin.mjs', import.meta.url)),
+    fileURLToPath(new URL('../plugin/index.ts', import.meta.url)),
+  ]
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate
+  }
+  return candidates[0] ?? ''
 }

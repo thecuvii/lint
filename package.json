@@ -1,0 +1,106 @@
+{
+  "name": "@thecuvii/lint",
+  "version": "0.1.0",
+  "description": "Opinionated Oxlint + Oxfmt presets, custom AST rules, and agent guidance for TypeScript, React, Solid, and Next.js projects.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thecuvii/lint.git"
+  },
+  "bin": {
+    "cuvii-lint": "./dist/cli.mjs"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./core": {
+      "types": "./dist/core.d.mts",
+      "import": "./dist/core.mjs"
+    },
+    "./react": {
+      "types": "./dist/react.d.mts",
+      "import": "./dist/react.mjs"
+    },
+    "./solid": {
+      "types": "./dist/solid.d.mts",
+      "import": "./dist/solid.mjs"
+    },
+    "./next": {
+      "types": "./dist/next.d.mts",
+      "import": "./dist/next.mjs"
+    },
+    "./imports": {
+      "types": "./dist/imports.d.mts",
+      "import": "./dist/imports.mjs"
+    },
+    "./vitest": {
+      "types": "./dist/vitest.d.mts",
+      "import": "./dist/vitest.mjs"
+    },
+    "./playwright": {
+      "types": "./dist/playwright.d.mts",
+      "import": "./dist/playwright.mjs"
+    },
+    "./fmt": {
+      "types": "./dist/fmt.d.mts",
+      "import": "./dist/fmt.mjs"
+    },
+    "./vite-plus": {
+      "types": "./dist/vite-plus.d.mts",
+      "import": "./dist/vite-plus.mjs"
+    },
+    "./plugin": {
+      "types": "./dist/plugin.d.mts",
+      "import": "./dist/plugin.mjs"
+    }
+  },
+  "scripts": {
+    "build": "vp pack",
+    "check": "vp check && tsc --noEmit",
+    "format": "vp fmt",
+    "test": "vp test run",
+    "ci": "vp run build && vp run check && vp run test"
+  },
+  "dependencies": {
+    "eslint-plugin-solid": "^0.20.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "typescript": "^5.9.3",
+    "vite-plus": "^1.8.0"
+  },
+  "peerDependencies": {
+    "oxfmt": ">=0.70.0",
+    "oxlint": ">=1.90.0",
+    "vite-plus": ">=1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "oxfmt": {
+      "optional": true
+    },
+    "oxlint": {
+      "optional": true
+    },
+    "vite-plus": {
+      "optional": true
+    }
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.23.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

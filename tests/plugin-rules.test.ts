@@ -229,6 +229,11 @@ describe('cuvii custom JS plugin rules', () => {
       'src/wrong-name.ts': 'export function actualHelper(x: number): number { return x + 1 }\n',
       'src/deferred-wrong.ts': 'const lookup = (x: number): number => x\nexport { lookup }\n',
       'src/parse-url.ts': 'export function parseURL(x: string): string { return x }\n',
+      'src/get-youtube-id.ts': 'export function getYouTubeId(x: string): string { return x }\n',
+      'src/bake-full-bleed-3d.ts':
+        'export function bakeFullBleed3D(x: number): number { return x }\n',
+      'src/settings-panel.tsx': 'export default function SettingsPanel(): string { return "ok" }\n',
+      'src/settings-menu.tsx': 'export default function SettingsPanel(): string { return "ok" }\n',
       'src/empty-state-context.ts': [
         'export const EmptyStateContext = { size: "md" }',
         'export function useEmptyStateSize(): string { return EmptyStateContext.size }',
@@ -237,9 +242,10 @@ describe('cuvii custom JS plugin rules', () => {
     })
 
     const ruleHits = diagnostics.filter((d) => d.code === 'cuvii(filename-matches-export)')
-    expect(ruleHits).toHaveLength(2)
+    expect(ruleHits).toHaveLength(3)
     expect(ruleHits.map((d) => d.filename).toSorted()).toEqual([
       'src/deferred-wrong.ts',
+      'src/settings-menu.tsx',
       'src/wrong-name.ts',
     ])
   })

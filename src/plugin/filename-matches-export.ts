@@ -32,8 +32,16 @@ export const filenameMatchesExportRule: LintRule = {
         const stem = file.replace(/\.[cm]?[jt]sx?$/, '').replace(/^[-_]+/, '')
         if (!stem) return
 
-        const allExports = collectExportedNames(program)
-        const hasMatch = allExports.some((name) => toKebabCase(name) === stem)
+        // Compare without hyphens so acronyms and digits (`getYouTubeId`, `bakeFullBleed3D`) accept
+        // either natural split, and include named default-exported functions.
+        const compactStem = stem.replaceAll('-', '').toLowerCase()
+        const allExports = [
+          ...collectExportedNames(program),
+          ...exportedFunctions.map((fn) => fn.name),
+        ]
+        const hasMatch = allExports.some(
+          (name) => name.replaceAll('_', '').toLowerCase() === compactStem,
+        )
         if (hasMatch) return
 
         const primary = exportedFunctions[0]
